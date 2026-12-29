@@ -1,4 +1,4 @@
-# env — reference
+# env - reference
 
 Complete reference for `github.com/goloop/env/v2`. For a quick overview see the
 [README](README.md). Ukrainian version: [DOC.UK.md](DOC.UK.md).
@@ -81,7 +81,7 @@ if err := env.Overload(".env", ".env.local"); err != nil {
 `Raw` variants skip `${VAR}`/`$VAR` expansion and store values verbatim. Use
 them when your values legitimately contain `$` and must not be interpolated.
 
-`MustLoad(filenames ...string)` is like `Load` but panics on error — convenient
+`MustLoad(filenames ...string)` is like `Load` but panics on error - convenient
 in `init` or `main` where a missing or invalid configuration should stop the
 program:
 
@@ -133,10 +133,10 @@ m, _ = env.Parse(strings.NewReader("HOST=localhost\nPORT=8080\n"))
 
 `All(filenames ...string) iter.Seq2[string, string]` is a convenience iterator
 over a file's pairs, so you can range without building a map yourself.
-**Read or parse errors are silently ignored** — a missing or invalid file simply
+**Read or parse errors are silently ignored** - a missing or invalid file simply
 yields nothing, indistinguishable from an empty file. When you need to handle
 failures, use `Read` or `ReadSeq(filenames ...string) (iter.Seq2[string,
-string], error)` — the error-aware counterpart of `All` that returns an `error`
+string], error)` - the error-aware counterpart of `All` that returns an `error`
 before iteration.
 
 ```go
@@ -146,7 +146,7 @@ for key, value := range env.All(".env") {
 ```
 
 Expansion in `Read`/`Parse` resolves `${VAR}` against earlier keys in the same
-source and, as a fallback, the current process environment — without writing
+source and, as a fallback, the current process environment - without writing
 anything back.
 
 ## Decoding into a struct
@@ -192,7 +192,7 @@ untouched.
 
 Decoding follows the same presence rules as `encoding/json`:
 
-- A key **present** in the source sets the field — even when the value is empty
+- A key **present** in the source sets the field - even when the value is empty
   (`KEY=` sets the zero value and clears a slice or array).
 - A key **absent** from the source leaves the field **untouched**, so an in-code
   default survives:
@@ -203,7 +203,7 @@ Decoding follows the same presence rules as `encoding/json`:
   ```
 
 - A `def` tag supplies the value used **only when the key is absent**. A
-  present but empty value (`KEY=`) is an explicit zero — it does **not** fall
+  present but empty value (`KEY=`) is an explicit zero - it does **not** fall
   back to `def`.
 - A slice is **replaced**, not appended to, so decoding is idempotent and
   overrides any in-code default. A nested struct is decoded in place, so its
@@ -232,7 +232,7 @@ through `UnmarshalFile`/`UnmarshalReader`.
 
 Each File/Reader/Writer/String function has a `…Raw` variant
 (`UnmarshalFileRaw`, `MarshalStringRaw`, …) that skips `${VAR}`/`$VAR`
-expansion. Values are read and written verbatim, so **any** value round-trips —
+expansion. Values are read and written verbatim, so **any** value round-trips -
 including the rare combination of `$` with both a single quote and a backtick,
 which the expanding variants cannot represent.
 
@@ -298,7 +298,7 @@ env.Unmarshal(&app, env.WithPrefix("APP")) // reads APP_PORT
 env.Unmarshal(&db, env.WithPrefix("DB"))   // reads DB_PORT
 ```
 
-> Tip: for fixed namespaces, prefer **nested structs** — they read the same
+> Tip: for fixed namespaces, prefer **nested structs** - they read the same
 > values in a single call:
 >
 > ```go
@@ -360,7 +360,7 @@ env.Unmarshal(&cfg, opts...)
 m, _ := env.MarshalMap(cfg, opts...)
 ```
 
-Registering only a parser is fine — encoding then falls back to the built-in
+Registering only a parser is fine - encoding then falls back to the built-in
 handling; register both for a clean round-trip.
 
 ### WithRequiredAll
@@ -433,7 +433,7 @@ the same name `Unmarshal` reads. It composes with `required`.
 
 ### Ignoring a field
 
-`env:"-"` skips the field on both decode and encode — useful for computed or
+`env:"-"` skips the field on both decode and encode - useful for computed or
 secret fields you never want mapped.
 
 ## Supported types
@@ -469,7 +469,7 @@ its zero values).
 ### Custom field types
 
 Any field whose type implements `encoding.TextUnmarshaler` (and, for encoding,
-`encoding.TextMarshaler`) is supported automatically — the value is parsed with
+`encoding.TextMarshaler`) is supported automatically - the value is parsed with
 `UnmarshalText` and formatted with `MarshalText`. This covers many standard and
 third-party types (`net.IP`, `netip.Addr`, `big.Int`, `slog.Level`, …) and
 your own enums, including slices, arrays and pointers of them.
@@ -486,7 +486,7 @@ The special-cased `time.Time` keeps its `layout` tag (it is handled before the
 `TextUnmarshaler` path), and `url.URL` is parsed directly.
 
 > Need a type you do not control and that lacks `TextUnmarshaler`? Register a
-> parser with `WithParser` (and an encoder with `WithEncoder`) — see Options.
+> parser with `WithParser` (and an encoder with `WithEncoder`) - see Options.
 > Alternatively, wrap it in a small named type with an `UnmarshalText` method.
 
 ### Optional fields (pointers)
@@ -495,7 +495,7 @@ A pointer field models an *optional* value: a nil pointer means "absent". The
 package handles absence consistently in both directions, so optional values
 round-trip:
 
-- **Decode** allocates a pointer only when there is a value to assign — the key
+- **Decode** allocates a pointer only when there is a value to assign - the key
   is present (even if empty), or a `def` is set. If the key is absent and there
   is no default, the pointer stays `nil`.
 - **Encode** omits a nil pointer (no key is written).
@@ -512,13 +512,13 @@ type Config struct {
 
 Why this design:
 
-- **No `null` in `.env`.** Unlike JSON, a `.env` file has no null literal — a
+- **No `null` in `.env`.** Unlike JSON, a `.env` file has no null literal - a
   key is either set to a string or absent. The faithful representation of
   "unset" is therefore an absent key, which is exactly what encode produces and
   decode consumes. As a result `MarshalMap` → `UnmarshalMap` returns nil
   pointers back to `nil`.
 - **It mirrors `encoding/json`.** `json.Unmarshal` allocates a pointer only when
-  the key is present and leaves it nil otherwise — the same rule here.
+  the key is present and leaves it nil otherwise - the same rule here.
 - **It preserves optionality.** The whole point of a pointer in a config struct
   is to distinguish "not set" (`nil`) from "set to the zero value" (a pointer to
   `0`/`""`). Always allocating would erase that distinction.
@@ -540,7 +540,7 @@ type Unmarshaler interface {
 
 `MarshalEnv` returns the key/value pairs; the library decides where they go
 (environment, map or file). `UnmarshalEnv` receives the already-resolved
-(expanded) source map and fills the value itself — the reflective tag handling
+(expanded) source map and fills the value itself - the reflective tag handling
 is skipped entirely.
 
 > Note: `UnmarshalEnv` receives the **unprefixed** source map (keys exactly as
@@ -678,6 +678,9 @@ are preserved. Inside quotes a `#` is always literal.
 | `K=abc #123`      | `abc` |
 | `K=a b # comment` | `a b` |
 | `K=#fff`          | `#fff` |
+| `K= # comment`    | (empty) |
+
+A byte order mark at the start of a file is skipped.
 
 ### Variable expansion
 

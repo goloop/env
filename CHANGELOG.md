@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.5] - 2026-12-29
+
+Read a comment that stands in place of a value as an empty value and skip a byte order mark at the start of a file.
+
 ## [2.8.4] - 2026-11-26
 
 Preserve slice elements next to multi-character separators. Validate all environment entries before writing any of them with Marshal.
@@ -146,7 +150,7 @@ Parser correctness and decode fixes. One behaviour change is noted below.
 ## [2.0.0] - 2026-06-25
 
 Version 2.0.0 is a major rewrite. The API is reorganized around two familiar
-shapes — a small file-loading API and an `encoding/json`-style struct API —
+shapes - a small file-loading API and an `encoding/json`-style struct API -
 and the `.env` parser is brought in line with the de-facto `.env` format.
 Several long-standing bugs are fixed. See the
 [migration guide](#migration-from-v1) below.
@@ -188,9 +192,9 @@ Several long-standing bugs are fixed. See the
   decoding (nested structs excluded).
 - `MarshalString`/`UnmarshalString` are in-memory string counterparts of
   `MarshalFile`/`UnmarshalFile`.
-- `Raw` codec variants — `UnmarshalFileRaw`/`UnmarshalReaderRaw`/
+- `Raw` codec variants - `UnmarshalFileRaw`/`UnmarshalReaderRaw`/
   `UnmarshalStringRaw` and `MarshalFileRaw`/`MarshalWriterRaw`/`MarshalStringRaw`
-  — skip `${VAR}`/`$VAR` expansion, so any value (including `$` together with
+  - skip `${VAR}`/`$VAR` expansion, so any value (including `$` together with
   single quotes and backticks) round-trips verbatim.
 - Full reference documentation: `DOC.md` (English) and `DOC.UK.md` (Ukrainian),
   plus runnable `Example` functions.
@@ -226,7 +230,7 @@ Several long-standing bugs are fixed. See the
 - `LoadSafe`, `Update`, `UpdateSafe` (replaced by `LoadRaw`/`Overload`/
   `OverloadRaw`).
 - `Save` (replaced by `MarshalFile`).
-- `ParallelTasks` and the concurrent parser — parsing is now sequential, which
+- `ParallelTasks` and the concurrent parser - parsing is now sequential, which
   is simpler, race-free and faster on real files. The `golang.org/x/sync`
   dependency is dropped.
 
@@ -268,7 +272,7 @@ Several long-standing bugs are fixed. See the
 - `MarshalWriter` now reports a short write (via `io.Copy`) instead of silently
   dropping part of the output.
 - A slice with a single empty element (`[]string{""}`) is distinguished from an
-  empty slice (`[]string{}`) on round-trip — the former is written as `""`.
+  empty slice (`[]string{}`) on round-trip - the former is written as `""`.
 
 ### Migration from v1
 
@@ -284,7 +288,7 @@ Then adjust the calls:
 
 | v1 | v2 |
 |----|----|
-| `Load(file)` | `Load(files...)` — same defaults, now variadic |
+| `Load(file)` | `Load(files...)` - same defaults, now variadic |
 | `LoadSafe(file)` | `LoadRaw(files...)` |
 | `Update(file)` | `Overload(files...)` |
 | `UpdateSafe(file)` | `OverloadRaw(files...)` |
@@ -301,7 +305,7 @@ Notes:
   `WithPrefix("APP_")` are equivalent and both map `PORT` to `APP_PORT`. In v1
   the trailing `_` had to be written by hand.
 - For custom `Marshaler` types, return a `map[string]string` from `MarshalEnv`
-  instead of calling `env.Set` yourself — the library writes the values.
+  instead of calling `env.Set` yourself - the library writes the values.
 - For custom `Unmarshaler` types, read from the `data map[string]string`
   argument instead of calling `env.Get`/`os.Getenv`.
 - Values that legitimately contain `$` should be loaded with the `Raw` variants

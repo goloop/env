@@ -7,9 +7,9 @@ environment and your Go structures.
 
 It does three things, and does them well:
 
-1. **Loads `.env` files into the process environment** — a small, explicit
+1. **Loads `.env` files into the process environment** - a small, explicit
    API (`Load`, `Overload`, …).
-2. **Maps the environment to and from Go structs** — a familiar,
+2. **Maps the environment to and from Go structs** - a familiar,
    `encoding/json`-style API (`Unmarshal`, `Marshal`, …) with struct tags,
    defaults, validation and rich type support.
 3. **Parses `.env` data into plain maps** without side effects (`Read`,
@@ -22,21 +22,21 @@ the `export` prefix.
 
 ## Features
 
-- **Familiar API** — `Load`/`Overload` for files, `Marshal`/`Unmarshal` for
+- **Familiar API** - `Load`/`Overload` for files, `Marshal`/`Unmarshal` for
   structs (the same shape as `encoding/json`).
-- **Three destinations** — load into the environment, a `map[string]string`,
+- **Three destinations** - load into the environment, a `map[string]string`,
   or a typed struct; serialize a struct back to the environment, a map or a
   file.
-- **Rich types** — all integer and float sizes, `string`, `bool`, `url.URL`,
+- **Rich types** - all integer and float sizes, `string`, `bool`, `url.URL`,
   `time.Duration`, `time.Time`, nested structs, pointers, slices and arrays.
-- **Struct tags** — custom key names, default values, list separators, time
+- **Struct tags** - custom key names, default values, list separators, time
   layouts, an `-` to ignore a field and an inline `required` flag.
-- **Spec-compliant parsing** — quotes, escape sequences, multi-line values,
+- **Spec-compliant parsing** - quotes, escape sequences, multi-line values,
   inline comments, `${VAR}`/`$VAR` expansion and `export`.
-- **Side-effect-free variants** — `Read`/`Parse`/`MarshalMap`/`UnmarshalMap`
+- **Side-effect-free variants** - `Read`/`Parse`/`MarshalMap`/`UnmarshalMap`
   never touch the global environment, which keeps tests and multi-tenant code
   clean.
-- **Typed errors** — `errors.Is`-friendly sentinels (`ErrRequired`,
+- **Typed errors** - `errors.Is`-friendly sentinels (`ErrRequired`,
   `ErrNotPointer`, …).
 
 ## Installation
@@ -206,7 +206,7 @@ type handling), `WithRequiredAll()` (make every field required).
 
 > `Load` populates the real process environment (so child processes and
 > libraries that read `os.Getenv` see the values). `UnmarshalFile` fills a
-> struct without touching the environment. They complement each other — pick
+> struct without touching the environment. They complement each other - pick
 > the one that matches your goal.
 
 ## Struct tags

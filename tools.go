@@ -208,8 +208,16 @@ func scanEntries(r io.Reader, forced bool) ([]rawEntry, error) {
 	// (PEM chains, keys, JWTs, base64 blobs) are not rejected with
 	// "token too long"; the buffer grows on demand up to the ceiling.
 	scanner.Buffer(make([]byte, 0, 4096), 10*1024*1024)
+	first := true
 	for scanner.Scan() {
 		text := scanner.Text()
+
+		// A byte order mark, which some editors put at the start of a
+		// UTF-8 file, is not part of the first key.
+		if first {
+			first = false
+			text = strings.TrimPrefix(text, "\ufeff")
+		}
 
 		// Multiline values: if the value opens a quote that is not closed
 		// on this physical line, keep reading and join the lines with "\n"
@@ -576,7 +584,15 @@ func parseExpression(exp string) (key, value string, quote rune, err error) {
 		return
 	}
 
-	value = strings.TrimSpace(exp[pos+1:])
+	raw := exp[pos+1:]
+	value = strings.TrimSpace(raw)
+
+	// Whitespace and then a '#': there is no value, only a comment, as in
+	// "KEY=   # not set yet". Right after the '=' a '#' is the value itself.
+	if strings.HasPrefix(value, "#") && !strings.HasPrefix(raw, "#") {
+		value = ""
+		return
+	}
 
 	// Check the value for quotes.
 	if strings.HasPrefix(value, "'") {

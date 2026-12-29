@@ -362,7 +362,7 @@ func quoteEnvValue(value string, raw bool) string {
 			return "`" + value + "`"
 		}
 		// '$' together with both ' and `: fall through to double quotes (the
-		// '$' will be expanded on read — a rare, documented edge).
+		// '$' will be expanded on read - a rare, documented edge).
 	}
 
 	var b strings.Builder
