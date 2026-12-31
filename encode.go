@@ -345,31 +345,37 @@ func toStr(item reflect.Value, layout string, s settings) (string, error) {
 // (a newline, leading/trailing whitespace, an inline-comment "#", or a leading
 // quote) is wrapped in double quotes with the escapes the parser understands
 // (\n, \t, \r, \\, \"). Plain values are returned unchanged.
-func quoteEnvValue(value string, raw bool) string {
+//
+// It reports false when the value refers to a variable and has no literal form,
+// so the reader would expand it.
+func quoteEnvValue(value string, raw bool) (string, bool) {
 	if !needsQuoting(value, raw) {
-		return value
+		return value, true
 	}
 
 	// A value containing '$' must be written non-expandably: the reader expands
 	// ${VAR}/$VAR in unquoted and double-quoted values, but not in single-quoted
-	// or backtick-quoted ones. Pick a quote the value does not itself contain.
-	// In raw mode the reader does not expand, so this is skipped.
-	if !raw && strings.ContainsRune(value, '$') {
-		if !strings.ContainsRune(value, '\'') {
-			return "'" + value + "'"
+	// or backtick-quoted ones. In raw mode the reader does not expand, so this
+	// is skipped.
+	if !raw && strings.IndexByte(value, '$') >= 0 {
+		for _, escape := range [...]bool{false, true} {
+			for _, quote := range [...]byte{'\'', '`'} {
+				if s, ok := quoteLiteral(value, quote, escape); ok {
+					return s, true
+				}
+			}
 		}
-		if !strings.ContainsRune(value, '`') {
-			return "`" + value + "`"
+		// Double quotes keep a '$' that does not begin a reference.
+		if hasReference(value) {
+			return "", false
 		}
-		// '$' together with both ' and `: fall through to double quotes (the
-		// '$' will be expanded on read - a rare, documented edge).
 	}
 
 	var b strings.Builder
 	b.Grow(len(value) + 2)
 	b.WriteByte('"')
-	for _, r := range value {
-		switch r {
+	for i := 0; i < len(value); i++ { // bytes: invalid UTF-8 is kept as is
+		switch c := value[i]; c {
 		case '\\':
 			b.WriteString(`\\`)
 		case '"':
@@ -381,12 +387,48 @@ func quoteEnvValue(value string, raw bool) string {
 		case '\t':
 			b.WriteString(`\t`)
 		default:
-			b.WriteRune(r)
+			b.WriteByte(c)
 		}
 	}
 	b.WriteByte('"')
 
-	return b.String()
+	return b.String(), true
+}
+
+// The quoteLiteral wraps value in quote, a single quote or a backtick. The
+// parser keeps a backslash there but skips the character after it, so a value
+// may not fit: one that ends in a backslash would leave the quote open. It
+// reports false in that case, and for a CRLF, which a line reader shortens.
+// With escape set, the quotes inside the value are written as \' or \`.
+func quoteLiteral(value string, quote byte, escape bool) (string, bool) {
+	q := string(quote)
+	if strings.Contains(value, "\r\n") {
+		return "", false
+	}
+
+	inner := value
+	if escape {
+		inner = strings.ReplaceAll(value, q, `\`+q)
+	}
+	s := q + inner + q
+
+	content, rest, ok := parseQuoted(s, quote)
+	if !ok || rest != "" || strings.ReplaceAll(content, `\`+q, q) != value {
+		return "", false
+	}
+
+	return s, true
+}
+
+// The hasReference reports whether expansion would look up a variable in value.
+func hasReference(value string) bool {
+	found := false
+	expandVars(value, func(string) string {
+		found = true
+		return ""
+	})
+
+	return found
 }
 
 // The needsQuoting reports whether value must be quoted to survive a round-trip
@@ -398,8 +440,7 @@ func needsQuoting(value string, raw bool) bool {
 	}
 
 	// Unquoted values are trimmed, so edge whitespace would be lost.
-	if value[0] == ' ' || value[0] == '\t' ||
-		value[len(value)-1] == ' ' || value[len(value)-1] == '\t' {
+	if strings.TrimSpace(value) != value {
 		return true
 	}
 

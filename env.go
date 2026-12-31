@@ -3,6 +3,7 @@ package env
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"iter"
 	"os"
@@ -342,9 +343,16 @@ func encodeLines(obj any, st settings) ([]byte, error) {
 
 	var buf bytes.Buffer
 	for _, p := range pairs {
+		value, ok := quoteEnvValue(p.value, st.raw)
+		if !ok {
+			return nil, fmt.Errorf(
+				"%s: the value has no form that keeps its $ literal, use the Raw variant",
+				p.key,
+			)
+		}
 		buf.WriteString(p.key)
 		buf.WriteByte('=')
-		buf.WriteString(quoteEnvValue(p.value, st.raw))
+		buf.WriteString(value)
 		buf.WriteByte('\n')
 	}
 

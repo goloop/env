@@ -233,8 +233,9 @@ through `UnmarshalFile`/`UnmarshalReader`.
 Each File/Reader/Writer/String function has a `…Raw` variant
 (`UnmarshalFileRaw`, `MarshalStringRaw`, …) that skips `${VAR}`/`$VAR`
 expansion. Values are read and written verbatim, so **any** value round-trips -
-including the rare combination of `$` with both a single quote and a backtick,
-which the expanding variants cannot represent.
+including the rare one the expanding variants cannot represent: a value that
+refers to a variable and ends in a backslash or holds a CRLF. Those variants
+return an error for it.
 
 ```go
 s, _ := env.MarshalStringRaw(cfg)   // $-values written as-is

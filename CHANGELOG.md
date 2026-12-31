@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.6] - 2026-12-31
+
+Write values so that they read back unchanged. A value with `$` that ends in a backslash left its quote open and made the whole file unreadable; one with `$` and both kinds of literal quotes was expanded on read; whitespace other than a space or a tab at the edges was trimmed; bytes that are not valid UTF-8 were replaced. The few values with a variable reference that have no literal form are now refused with an error naming the key; the Raw variants write them.
+
 ## [2.8.5] - 2026-12-29
 
 Read a comment that stands in place of a value as an empty value and skip a byte order mark at the start of a file.
@@ -112,7 +116,7 @@ Minor release: let a nested field name a variable in full.
   write the method is exactly as easy as forgetting to call it, and an implicit
   call would put application logic inside a decoder.
 
-## [Unreleased]
+## [2.8.6] - 2026-12-31
 
 ## [2.6.0]
 
